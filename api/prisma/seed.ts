@@ -1,4 +1,5 @@
 import { PrismaClient, Role } from '@prisma/client';
+import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -13,33 +14,33 @@ const genres = [
 // genre name -> books. ISBNs are sample identifiers for seeding only.
 const books: Record<
   string,
-  { title: string; author: string; isbn: string; publishedYear: number; copiesAvailable: number }[]
+  { title: string; author: string; isbn: string; publishedYear: number; totalCopies: number }[]
 > = {
   Fiction: [
-    { title: 'Things Fall Apart', author: 'Chinua Achebe', isbn: '978-0-00-000001-1', publishedYear: 1958, copiesAvailable: 4 },
-    { title: 'Weep Not, Child', author: 'Ngũgĩ wa Thiong’o', isbn: '978-0-00-000002-2', publishedYear: 1964, copiesAvailable: 3 },
-    { title: 'The Alchemist', author: 'Paulo Coelho', isbn: '978-0-00-000003-3', publishedYear: 1988, copiesAvailable: 5 },
-    { title: 'Half of a Yellow Sun', author: 'Chimamanda Ngozi Adichie', isbn: '978-0-00-000004-4', publishedYear: 2006, copiesAvailable: 2 },
+    { title: 'Things Fall Apart', author: 'Chinua Achebe', isbn: '978-0-00-000001-1', publishedYear: 1958, totalCopies: 4 },
+    { title: 'Weep Not, Child', author: 'Ngũgĩ wa Thiong’o', isbn: '978-0-00-000002-2', publishedYear: 1964, totalCopies: 3 },
+    { title: 'The Alchemist', author: 'Paulo Coelho', isbn: '978-0-00-000003-3', publishedYear: 1988, totalCopies: 5 },
+    { title: 'Half of a Yellow Sun', author: 'Chimamanda Ngozi Adichie', isbn: '978-0-00-000004-4', publishedYear: 2006, totalCopies: 2 },
   ],
   'Science Fiction': [
-    { title: 'Dune', author: 'Frank Herbert', isbn: '978-0-00-000005-5', publishedYear: 1965, copiesAvailable: 3 },
-    { title: 'Neuromancer', author: 'William Gibson', isbn: '978-0-00-000006-6', publishedYear: 1984, copiesAvailable: 2 },
-    { title: 'The Left Hand of Darkness', author: 'Ursula K. Le Guin', isbn: '978-0-00-000007-7', publishedYear: 1969, copiesAvailable: 2 },
+    { title: 'Dune', author: 'Frank Herbert', isbn: '978-0-00-000005-5', publishedYear: 1965, totalCopies: 3 },
+    { title: 'Neuromancer', author: 'William Gibson', isbn: '978-0-00-000006-6', publishedYear: 1984, totalCopies: 2 },
+    { title: 'The Left Hand of Darkness', author: 'Ursula K. Le Guin', isbn: '978-0-00-000007-7', publishedYear: 1969, totalCopies: 2 },
   ],
   'Non-Fiction': [
-    { title: 'Long Walk to Freedom', author: 'Nelson Mandela', isbn: '978-0-00-000008-8', publishedYear: 1994, copiesAvailable: 3 },
-    { title: 'Sapiens', author: 'Yuval Noah Harari', isbn: '978-0-00-000009-9', publishedYear: 2011, copiesAvailable: 4 },
-    { title: 'Born a Crime', author: 'Trevor Noah', isbn: '978-0-00-000010-5', publishedYear: 2016, copiesAvailable: 3 },
+    { title: 'Long Walk to Freedom', author: 'Nelson Mandela', isbn: '978-0-00-000008-8', publishedYear: 1994, totalCopies: 3 },
+    { title: 'Sapiens', author: 'Yuval Noah Harari', isbn: '978-0-00-000009-9', publishedYear: 2011, totalCopies: 4 },
+    { title: 'Born a Crime', author: 'Trevor Noah', isbn: '978-0-00-000010-5', publishedYear: 2016, totalCopies: 3 },
   ],
   Technology: [
-    { title: 'Clean Code', author: 'Robert C. Martin', isbn: '978-0-00-000011-6', publishedYear: 2008, copiesAvailable: 3 },
-    { title: 'The Pragmatic Programmer', author: 'Andrew Hunt and David Thomas', isbn: '978-0-00-000012-7', publishedYear: 1999, copiesAvailable: 2 },
-    { title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', isbn: '978-0-00-000013-8', publishedYear: 2017, copiesAvailable: 2 },
+    { title: 'Clean Code', author: 'Robert C. Martin', isbn: '978-0-00-000011-6', publishedYear: 2008, totalCopies: 3 },
+    { title: 'The Pragmatic Programmer', author: 'Andrew Hunt and David Thomas', isbn: '978-0-00-000012-7', publishedYear: 1999, totalCopies: 2 },
+    { title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', isbn: '978-0-00-000013-8', publishedYear: 2017, totalCopies: 2 },
   ],
   Fantasy: [
-    { title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '978-0-00-000014-9', publishedYear: 1937, copiesAvailable: 4 },
-    { title: 'A Wizard of Earthsea', author: 'Ursula K. Le Guin', isbn: '978-0-00-000015-0', publishedYear: 1968, copiesAvailable: 2 },
-    { title: 'The Name of the Wind', author: 'Patrick Rothfuss', isbn: '978-0-00-000016-1', publishedYear: 2007, copiesAvailable: 3 },
+    { title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '978-0-00-000014-9', publishedYear: 1937, totalCopies: 4 },
+    { title: 'A Wizard of Earthsea', author: 'Ursula K. Le Guin', isbn: '978-0-00-000015-0', publishedYear: 1968, totalCopies: 2 },
+    { title: 'The Name of the Wind', author: 'Patrick Rothfuss', isbn: '978-0-00-000016-1', publishedYear: 2007, totalCopies: 3 },
   ],
 };
 
@@ -68,16 +69,29 @@ async function main() {
     }
   }
 
-  // Users
+  // Users with hashed passwords
+  const librarianPassword = await bcrypt.hash('Librarian123!', 10);
+  const patronPassword = await bcrypt.hash('Patron123!', 10);
+
   const librarian = await prisma.user.upsert({
     where: { email: 'librarian@library.test' },
-    update: {},
-    create: { email: 'librarian@library.test', name: 'Lena Librarian', role: Role.LIBRARIAN },
+    update: { password: librarianPassword },
+    create: {
+      email: 'librarian@library.test',
+      password: librarianPassword,
+      name: 'Lena Librarian',
+      role: Role.LIBRARIAN,
+    },
   });
   const patron = await prisma.user.upsert({
     where: { email: 'patron@library.test' },
-    update: {},
-    create: { email: 'patron@library.test', name: 'Peter Patron', role: Role.PATRON },
+    update: { password: patronPassword },
+    create: {
+      email: 'patron@library.test',
+      password: patronPassword,
+      name: 'Peter Patron',
+      role: Role.PATRON,
+    },
   });
 
   // Stretch: a couple of reviews
