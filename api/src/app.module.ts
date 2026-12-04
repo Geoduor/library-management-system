@@ -1,24 +1,33 @@
 import { Module } from '@nestjs/common';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
-import { UsersModule } from './users/users.module';
-import { GenresModule } from './genres/genres.module';
 import { BooksModule } from './books/books.module';
+import { GenresModule } from './genres/genres.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
-    ThrottlerModule.forRoot([
-      {
-        ttl: 60000,
-        limit: 10,
-      },
-    ]),
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          ttl: 60000, // 60 seconds (in milliseconds in @nestjs/throttler v5/v6)
+          limit: 5,
+        },
+      ],
+    }),
     PrismaModule,
     AuthModule,
-    UsersModule,
-    GenresModule,
     BooksModule,
+    GenresModule,
+    UsersModule,
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
   ],
 })
 export class AppModule {}

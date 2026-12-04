@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 export default function BookCard({ book }) {
+  const { items, addBook, removeBook } = useReadingList();
+  const inList = items.some((item) => item.id === book.id);
   const available = book.availableCopies ?? book.totalCopies ?? 0;
   const isAvailable = available > 0;
 
@@ -52,15 +55,29 @@ export default function BookCard({ book }) {
         </p>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '0.75rem', borderTop: '1px solid #f1f5f9' }}>
-        <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
-          {book.publishedYear || ''}
-        </span>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', paddingTop: '0.75rem', borderTop: '1px solid #f1f5f9' }}>
+        <button
+          type="button"
+          onClick={() => (inList ? removeBook(book.id) : addBook(book))}
+          style={{
+            padding: '0.35rem 0.7rem',
+            borderRadius: '6px',
+            border: inList ? '1px solid #cbd5e1' : 'none',
+            backgroundColor: inList ? '#f1f5f9' : '#2563eb',
+            color: inList ? '#334155' : '#fff',
+            fontSize: '0.8rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          {inList ? 'In Reading List' : '+ Reading List'}
+        </button>
+
         <Link
           to={`/books/${book.id}`}
-          style={{ fontSize: '0.875rem', fontWeight: 600, color: '#2563eb', textDecoration: 'none' }}
+          style={{ fontSize: '0.85rem', fontWeight: 600, color: '#2563eb', textDecoration: 'none' }}
         >
-          View Details &rarr;
+          Details &rarr;
         </Link>
       </div>
     </article>
