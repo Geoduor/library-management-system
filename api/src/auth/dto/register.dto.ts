@@ -1,6 +1,7 @@
-import { Role } from '@prisma/client';
-import { IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
 
+// No `role` field on purpose: anyone can call /auth/register, so every new
+// account is a PATRON. Librarians come from the seed or an existing librarian.
 export class RegisterDto {
   @IsEmail()
   email: string;
@@ -12,8 +13,4 @@ export class RegisterDto {
   @IsString()
   @IsNotEmpty()
   name: string;
-
-  @IsOptional()
-  @IsEnum(Role)
-  role?: Role;
 }

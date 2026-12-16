@@ -31,33 +31,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"newpatron@library.test\",\n  \"password\": \"Password123!\",\n  \"name\": \"New Patron\",\n  \"role\": \"PATRON\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "register"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Register Librarian",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"newlibrarian@library.test\",\n  \"password\": \"Password123!\",\n  \"name\": \"New Librarian\",\n  \"role\": \"LIBRARIAN\"\n}"
+              "raw": "{\n  \"email\": \"newpatron@library.test\",\n  \"password\": \"Password123!\",\n  \"name\": \"New Patron\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/auth/register",
